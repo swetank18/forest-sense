@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wildlife Monitoring Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <script>
+        setTimeout(function () {
+            window.location.reload();
+        }, 5000);
+    </script>
+</head>
+<body>
+
+<h1>🌿 Wildlife Monitoring Dashboard</h1>
+<div class="cards">
+    <div class="card">
+        <h3>🌡 Temperature</h3>
+        <p>{{ latest[0] if latest else "—" }} °C</p>
+    </div>
+
+    <div class="card">
+        <h3>💧 Humidity</h3>
+        <p>{{ latest[1] if latest else "—" }} %</p>
+    </div>
+
+    <div class="card">
+        <h3>🌱 Soil</h3>
+        <p>{{ latest[2] if latest else "—" }}</p>
+    </div>
+
+    <div class="card alert-card">
+        <h3>🚨 Alerts</h3>
+        <p>{{ alert_count }}</p>
+    </div>
+</div>
+
+
+<div class="legend">
+    <span class="normal">Normal</span>
+    <span class="alert">Alert</span>
+</div>
+
+<table>
+    <tr>
+        <th>Node</th>
+        <th>Time</th>
+        <th>Event</th>
+        <th>🌱 Soil</th>
+        <th>🌡 Temp (°C)</th>
+        <th>💧 Humidity (%)</th>
+        <th>Status</th>
+    </tr>
+
+    {% for e in events %}
+    <tr class="{{ 'alert-row' if e[7] == 'ALERT' else 'normal-row' }}">
+        <td>{{ e[1] }}</td>
+        <td>{{ e[2] }}</td>
+        <td>{{ e[3] }}</td>
+        <td>{{ e[4] }}</td>
+        <td>{{ e[5] }}</td>
+        <td>{{ e[6] }}</td>
+        <td><strong>{{ e[7] }}</strong></td>
+    </tr>
+    {% endfor %}
+</table>
+<script>
+    const soilData = [
+        {% for e in events|reverse %}
+            {{ e[4] }},
+        {% endfor %}
+    ];
+
+    const labels = [
+        {% for e in events|reverse %}
+            "{{ e[2] }}",
+        {% endfor %}
+    ];
+
+    const ctx = document.getElementById('soilChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Soil Moisture',
+                data: soilData,
+                borderColor: '#40916c',
+                backgroundColor: 'rgba(64,145,108,0.2)',
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
+
